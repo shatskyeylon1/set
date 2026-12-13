@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SET | שאטסקי אילון — תכנון וליווי לבית החדש</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F5F0EB;
+      --dark: #1C1C1C;
+      --accent: #B07850;
+      --accent-dark: #9a6840;
+      --white: #fff;
+      --muted: #666;
+      --border: rgba(0,0,0,0.09);
+      --todo-bg: #FFF3D6;
+      --todo-border: #c99b3d;
+      --todo-text: #7a5a12;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Assistant', sans-serif;
+      direction: rtl;
+      color: var(--dark);
+      background: var(--white);
+      line-height: 1.7;
+    }
+
+    /* ─ layout ─ */
+    .section { padding: 96px 24px; }
+    .section--cream { background: var(--cream); }
+    .section--white { background: var(--white); }
+    .container { max-width: 860px; margin: 0 auto; }
+    .container--narrow { max-width: 660px; margin: 0 auto; }
+    .container--hero { max-width: 980px; margin: 0 auto; }
+    .text-center { text-align: center; }
+
+    /* ─ type ─ */
+    .kicker {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(34px, 6.2vw, 66px); font-weight: 800; line-height: 1.2; }
+    h2 { font-size: clamp(22px, 3.2vw, 38px); font-weight: 800; line-height: 1.3; }
+    h3 { font-size: clamp(18px, 2vw, 22px); font-weight: 700; line-height: 1.35; }
+    .lead { font-size: clamp(17px, 2vw, 20px); line-height: 1.75; color: #3a3a3a; }
+    .body { font-size: 18px; line-height: 1.85; color: #3a3a3a; }
+    .small { font-size: 14px; color: #999; }
+    .accent-text { color: var(--accent); }
+    .strike { text-decoration: line-through; color: #aaa; font-size: 20px; }
+    .divider { width: 48px; height: 2px; background: var(--accent); margin: 28px 0; }
+    .divider--center { margin: 28px auto; }
+
+    /* ─ todo flag ─ */
+    .todo {
+      background: var(--todo-bg);
+      border-bottom: 1px dashed var(--todo-border);
+      color: var(--todo-text);
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    /* ─ buttons ─ */
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 18px 52px;
+      border-radius: 4px;
+      font-family: 'Assistant', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background .2s, transform .15s;
+      line-height: 1;
+    }
+    .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn--lg { padding: 20px 64px; font-size: 20px; }
+    .btn--full { display: block; width: 100%; text-align: center; }
+
+    /* ─ hero ─ */
+    .hero {
+      position: relative;
+      min-height: 82vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 24px;
+      background: #1a1a1a;
+    }
+    .hero__bg {
+      position: absolute; inset: 0;
+      background-image: url('תמונות%20לדף%20נחיתה%20כללי/1.jpg');
+      background-size: cover;
+      background-position: center 30%;
+      opacity: .5;
+    }
+    .hero__content { position: relative; z-index: 1; }
+    .hero__logo { width: min(620px, 82%); height: auto; }
+    .hero__tagline {
+      margin-top: 44px;
+      color: #fff;
+      font-size: clamp(17px, 2.2vw, 24px);
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .hero__set-word { height: 1.2em; width: auto; display: inline-block; }
+
+    /* ─ photo cluster ─ */
+    .photo-cluster {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      height: 560px;
+      background: var(--cream);
+      overflow: hidden;
+    }
+    .photo-cluster img { width: 100%; height: 560px; object-fit: cover; display: block; }
+
+    /* ─ story text ─ */
+    .story { margin-top: 28px; }
+    .story p { font-size: 18px; line-height: 1.75; color: #3a3a3a; margin-bottom: 4px; }
+    .story .gap { margin-top: 22px; }
+    .pull-quote {
+      border-right: 3px solid var(--accent);
+      padding: 10px 28px;
+      margin: 36px 0;
+    }
+    .pull-quote p { font-size: 19px; line-height: 1.8; color: #2a2a2a; }
+    .closing-line { font-size: 20px; font-weight: 700; margin-top: 10px; }
+
+    /* ─ READY SET HOME badge ─ */
+    .rsh {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 0;
+      margin: 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .rsh__row { font-size: 18px; color: #3a3a3a; }
+    .rsh__word { font-weight: 800; color: var(--accent); letter-spacing: .5px; }
+
+    /* ─ phases ─ */
+    .phase { margin-top: 56px; }
+    .phase:first-child { margin-top: 40px; }
+
+    /* ─ deliverables ─ */
+    .deliverables { list-style: none; margin-top: 24px; }
+    .deliverables li {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .deliverables li:last-child { border-bottom: none; }
+    .deliverables__icon {
+      width: 26px; height: 26px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 13px; font-weight: 700;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .deliverables__text strong { display: block; font-size: 17px; margin-bottom: 3px; }
+    .deliverables__text span { font-size: 15px; color: var(--muted); }
+
+    /* ─ vertical timeline ─ */
+    .timeline { margin-top: 44px; }
+    .timeline-item { display: flex; gap: 24px; }
+    .timeline-item__marker { display: flex; flex-direction: column; align-items: center; }
+    .timeline-item__circle {
+      width: 44px; height: 44px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: var(--accent); font-size: 17px;
+      flex-shrink: 0;
+      background: var(--white);
+    }
+    .timeline-item__line {
+      flex: 1;
+      width: 0;
+      border-right: 1px dashed var(--border);
+      margin: 6px 0;
+      min-height: 20px;
+    }
+    .timeline-item:last-child .timeline-item__line { display: none; }
+    .timeline-item__content { padding-bottom: 34px; }
+    .timeline-item__content strong { display: block; font-size: 18px; font-weight: 800; margin-bottom: 6px; line-height: 1.35; }
+    .timeline-item__content span { font-size: 18px; color: var(--muted); line-height: 1.7; }
+
+    /* ─ benefits ─ */
+    .benefits { list-style: none; margin-top: 36px; }
+    .benefits li {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .benefits li:last-child { border-bottom: none; }
+    .benefits li strong { color: var(--dark); font-weight: 800; }
+
+    /* ─ project gallery ─ */
+    .gallery-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .gallery-2 img {
+      width: 100%; height: 560px; object-fit: cover; display: block;
+    }
+
+    /* ─ testimonials ─ */
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 40px;
+      align-items: start;
+    }
+    .testimonial-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 6px 28px rgba(0,0,0,.08);
+    }
+    .testimonial-card img {
+      width: 100%; height: auto; border-radius: 6px; display: block;
+    }
+
+    /* ─ about ─ */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .about-photo { width: 100%; border-radius: 8px; object-fit: cover; aspect-ratio: 4/3; background: #ede6dc; display: block; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+    .stat { text-align: center; padding: 20px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--white); }
+    .stat__num { font-size: 15px; }
+
+    /* ─ photo interlude ─ */
+    .interlude {
+      position: relative;
+      min-height: 380px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden; padding: 60px 24px;
+      background: #2a2a2a;
+    }
+    .interlude__bg {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      filter: brightness(.35);
+    }
+    .interlude__content { position: relative; z-index: 1; color: #fff; max-width: 720px; }
+    .interlude__content h2 { color: #fff; margin-bottom: 12px; }
+    .interlude__content p { font-size: 18px; color: rgba(255,255,255,.75); }
+
+    /* ─ pricing ─ */
+    .pricing-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 60px 52px;
+      max-width: 540px;
+      margin: 52px auto 0;
+      box-shadow: 0 8px 48px rgba(0,0,0,.1);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-card__ribbon {
+      position: absolute; top: 26px; right: -48px;
+      width: 190px;
+      background: var(--accent); color: #fff;
+      font-size: 13px; font-weight: 700; letter-spacing: .5px;
+      text-align: center; padding: 7px 0;
+      transform: rotate(45deg);
+      box-shadow: 0 2px 6px rgba(0,0,0,.15);
+      z-index: 2;
+    }
+    .pricing-card__label { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .pricing-card__name { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .price-label { font-size: 15px; color: var(--muted); margin-bottom: 2px; }
+    .price-big { font-size: 60px; font-weight: 800; color: var(--accent); line-height: 1; }
+    .price-big span { font-size: 28px; font-weight: 400; vertical-align: baseline; }
+    .price-big span.price-big__unit { font-size: 16px; font-weight: 400; color: var(--muted); margin-right: 6px; vertical-align: baseline; }
+    .price-term { font-size: 18px; color: var(--muted); margin-top: 8px; }
+    .price-total {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 18px;
+      background: var(--cream);
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .pricing-card__desc { font-size: 18px; color: var(--muted); margin: 16px 0 28px; line-height: 1.7; }
+    .pricing-card__note { font-size: 14px; color: #999; margin-bottom: 32px; line-height: 1.75; }
+    .pricing-card__bonus {
+      display: flex; align-items: flex-start; gap: 14px;
+      background: rgba(176,120,80,.08);
+      border: 1px solid rgba(176,120,80,.3);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 32px;
+      text-align: right;
+    }
+    .pricing-card__bonus-icon {
+      flex: none; width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pricing-card__bonus-icon svg { width: 18px; height: 18px; }
+    .pricing-card__bonus-title { font-size: 16px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+    .pricing-card__bonus-desc { font-size: 18px; color: #6b6b6b; line-height: 1.65; }
+    .pricing-divider { width: 36px; height: 1px; background: var(--border); margin: 24px auto; }
+
+    /* ─ faq ─ */
+    .faq { margin-top: 48px; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-item:first-child { border-top: 1px solid var(--border); }
+    .faq-q {
+      font-size: 17px; font-weight: 700;
+      padding: 22px 0;
+      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      user-select: none;
+    }
+    .faq-q::after { content: '+'; font-size: 22px; font-weight: 300; color: var(--accent); flex-shrink: 0; transition: transform .2s; }
+    .faq-item.open .faq-q::after { transform: rotate(45deg); }
+    .faq-a { font-size: 18px; color: var(--muted); line-height: 1.8; max-height: 0; overflow: hidden; transition: max-height .4s ease, padding-bottom .2s; }
+    .faq-item.open .faq-a { max-height: 600px; padding-bottom: 22px; }
+    .faq-a ul { margin: 6px 0 0 0; padding-right: 20px; }
+    .faq-a li { margin-bottom: 6px; }
+
+    /* ─ form section ─ */
+    .form-section { background: var(--dark); padding: 96px 24px; }
+    .form-section h2 { color: #fff; }
+    .form-section .lead { color: rgba(255,255,255,.65); }
+    .form-box {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 52px 48px;
+      max-width: 520px;
+      margin: 44px auto 0;
+      text-align: right;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+    .form-group input {
+      width: 100%; padding: 14px 16px;
+      border: 1.5px solid #ddd; border-radius: 6px;
+      font-family: 'Assistant', sans-serif; font-size: 16px;
+      direction: rtl; transition: border-color .2s; background: #fafafa;
+    }
+    .form-group input:focus { outline: none; border-color: var(--accent); background: #fff; }
+    .radio-group { display: flex; flex-direction: column; gap: 10px; }
+    .radio-option {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border: 1.5px solid #ddd; border-radius: 6px;
+      font-size: 15px; cursor: pointer; background: #fafafa; transition: border-color .2s;
+    }
+    .radio-option:has(input:checked) { border-color: var(--accent); background: #fff; }
+    .radio-option input { width: auto; accent-color: var(--accent); }
+    .form-note { font-size: 13px; color: #999; text-align: center; margin-top: 14px; line-height: 1.6; }
+
+    /* ─ photo divider ─ */
+    .photo-strip { width: 100%; height: 460px; object-fit: cover; display: block; background: #ede6dc; }
+
+    /* ─ footer ─ */
+    footer { background: #111; color: rgba(255,255,255,.35); text-align: center; padding: 32px 24px; font-size: 14px; }
+
+    /* ─ sticky mobile ─ */
+    .sticky { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--accent); padding: 14px 20px; text-align: center; z-index: 200; box-shadow: 0 -3px 16px rgba(0,0,0,.2); }
+    .sticky a { color: #fff; text-decoration: none; font-size: 17px; font-weight: 700; }
+
+    /* ─ responsive ─ */
+    @media (max-width: 768px) {
+      .section { padding: 64px 20px; }
+      .hero { min-height: 72vh; }
+      .hero__logo { width: 82%; }
+      .photo-strip { height: 240px; }
+      .photo-cluster { grid-template-columns: 1fr; grid-auto-rows: 260px; height: auto; }
+      .photo-cluster img { height: 260px; }
+      .timeline-item { gap: 16px; }
+      .timeline-item__circle { width: 36px; height: 36px; font-size: 15px; }
+      .about-grid { grid-template-columns: 1fr; gap: 32px; }
+      .about-photo { aspect-ratio: 3/2; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonial-grid { grid-template-columns: 1fr; }
+      .gallery-2 { grid-template-columns: 1fr; }
+      .gallery-2 img { height: 280px; }
+      .pricing-card { padding: 44px 24px; }
+      .price-big { font-size: 48px; }
+      .form-box { padding: 36px 24px; }
+      .btn--lg { padding: 18px 36px; font-size: 18px; }
+      .sticky { display: block; }
+      body { padding-bottom: 54px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ═════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero__bg"></div>
+  <div class="hero__content">
+    <img src="LOGO/White%20READY%20set%20HOME%20logo%20WHITE.png" alt="SET — by Shatsky Eylon" class="hero__logo">
+    <p class="hero__tagline">מסלול תכנון ועיצוב פנים, ללא שיפוץ.</p>
+  </div>
+</section>
+
+
+<!-- ══ HERO TEXT ══════════════════════════════════════════ -->
+<section class="section section--cream text-center" style="padding-top:56px;">
+  <div class="container--hero">
+    <span class="kicker" style="font-size:24px; letter-spacing:1px; text-transform:none; font-weight:600; margin-bottom:56px;">במיוחד למשפחות שרוצות להשקיע בבית החדש, בלי לשלם על טעויות</span>
+    <h1>כך תעצבו בית שעובד בשבילכם<br>בלי לנחש בדרך.</h1>
+    <p class="lead" style="margin-top:20px; margin-bottom:36px;">גם אם לא שוברים קירות, וגם אם כבר התחלתם לבד.</p>
+    <a href="#form" class="btn btn--lg">בואו נבדוק מה הבית שלכם צריך</a>
+    <p class="small" style="margin-top:16px;">שיחת התאמה קצרה, בלי התחייבות.</p>
+  </div>
+</section>
+
+
+<!-- ══ IDENTIFICATION STORY ══════════════════════════════ -->
+<section class="section section--white">
+  <div class="container--narrow">
+    <h2>אנחנו פוגשות אתכם בדיוק ברגע הזה.</h2>
+    <div class="story">
+      <p style="margin-bottom:20px;">בהתחלה זה מרגש. המפתח ביד, הדירה ריקה, והראש כבר מלא בתמונות של איך הכל יראה.</p>
+      <p style="margin-bottom:20px;">ואז, תוך כמה ימים, זה מתחלף. הנגר צריך תשובה עד יום חמישי, החשמלאי שואל איפה להתקין גופי תאורה, בשישי אתם בחנות רהיטים. בלילה, אתם גוללים בפינטרסט ושולחים זה לזה צילומי מסך ובקבוצת הווטסאפ של הבניין כולם ממליצים, וכל אחד ממליץ על משהו אחר.</p>
+      <p>על הכול אתם צריכים להחליט, ומהר. אז אתם מחליטים. כל החלטה בנפרד נשמעת הגיונית, אבל אף אחד לא מסתכל על כולן יחד. ואי שם בדרך מתגנבת התחושה הזאת: <strong>אנחנו מוציאים הרבה כסף, ולא באמת בטוחים שזה נכון.</strong></p>
+    </div>
+
+    <div style="margin-top: 36px;">
+      <h2>זה לא קורה כי אין לכם טעם טוב. וגם לא כי לא השקעתם מספיק מחשבה.</h2>
+      <p class="body" style="margin-top:16px;">זה קורה כי בתקופה הכי עמוסה, עם משכנתא, מעבר דירה, עבודה וילדים, נופלות עליכם עשרות החלטות בבת אחת. ואין עדיין תכנית אחת שמחברת ביניהן.</p>
+      <p class="body" style="margin-top:16px;"><strong>אנחנו רואות את זה כמעט אצל כל משפחה שמגיעה אלינו.<br>ובשביל הרגע הזה בדיוק בנינו את <span style="font-size:2em;">SET</span>.</strong></p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ PHOTO CLUSTER ══════════════════════════════════════ -->
+<div class="photo-cluster">
+  <img src="תמונות%20לדף%20נחיתה%20כללי/2.jpg" alt="פינת ישיבה בעיצוב שאטסקי אילון">
+  <img src="תמונות%20לדף%20נחיתה%20כללי/3.jpg" alt="פינת אוכל בעיצוב שאטסקי אילון">
+  <img src="תמונות%20לדף%20נחיתה%20כללי/4.jpg" alt="פרט עיצובי בסלון">
+</div>
+
+
+<!-- ══ SUCCESS STORY ═════════════════════════════════════ -->
+<section class="section section--cream">
+  <div class="container--narrow">
+    <span class="kicker" style="font-weight:700;">ככה זה נראה כשעושים את זה נכון</span>
+    <h2>משפחות מגיעות אלינו עם תיקייה מלאה בצילומי מסך.</h2>
+    <div class="story" style="margin-top:20px;">
+      <p>יכול להיות שיש כבר שלוש הצעות מחיר מנגרים שונים. או אפילו ספה שכבר בדרך, אבל מה שמשותף לכולם זה התחושה שמשהו לא מתחבר, והשאלה: "מה באמת נכון לעשות?"</p>
+
+      <p class="gap">בפגישה הראשונה אנחנו לא מדברות על רהיטים. <strong>אנחנו שואלות איך נראה הבוקר שלכם? איפה הילדים עושים שיעורים? מה הכי עצבן אתכם בבית הקודם?</strong></p>
+
+      <p class="gap">ומשם, צעד אחרי צעד, הבלגן מתחיל להסתדר. פתאום יש תכנית אחת. אתם יודעים מה קונים עכשיו, ומה יכול לחכות. כל בעלי המקצוע עובדים לפי אותה תכנית. והוויכוחים בבית הופכים להחלטות.</p>
+
+      <p class="gap">המטרה שלנו שביום שתגורו בבית כל אחד יידע איפה הנעליים והתיקים, ואף אחד לא יחפש את המפתחות, כי יש מקום לכל דבר. ובערב, כשהבית שקט, אתם תישבו על הספה ותסתכלו מסביב, בלי רשימה של "מה עוד צריך לתקן" ובלי לחשוב על הכסף שהלך למקום הלא נכון.</p>
+    </div>
+    <div class="pull-quote" style="border-right: none; padding: 0; margin: 14px 0 0;">
+      <p class="closing-line">רק עם תחושה אחת: זה הבית שלנו. והוא בדיוק כמו שרצינו.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ PROJECT GALLERY ════════════════════════════════════ -->
+<div class="gallery-2">
+  <img src="תמונות%20לדף%20נחיתה%20כללי/7.jpg" alt="חדר רחצה בעיצוב שאטסקי אילון">
+  <img src="תמונות%20לדף%20נחיתה%20כללי/13.jpg" alt="מטבח בעיצוב שאטסקי אילון">
+</div>
+
+
+<!-- ══ TRANSITION + TESTIMONIALS ═════════════════════════ -->
+<section class="section section--white">
+  <div class="container--narrow text-center">
+    <p class="body">אחרי עשרות פגישות ייעוץ ובתים שליווינו, התחילו להגיע אלינו עוד ועוד פניות ממשפחות שכבר קיבלו מפתח וכולן שאלו אותו דבר: "מה עושים עכשיו?"</p>
+    <p class="body" style="margin-top:14px;"><strong>והבנו שהן לא צריכות עוד השראה. הן צריכות סדר. ככה נולד <span style="font-size:2em;">SET</span>.</strong></p>
+    <h2 style="margin-top:28px;">מה הן אומרות</h2>
+  </div>
+  <div class="container">
+    <div class="testimonial-grid">
+      <div class="testimonial-card"><img src="הוכחות%20חברתיות/התכתבות%204.jpeg" alt="עדות לקוחה: זו ההשקעה הכי טובה והכי חשובה שעשינו בבית"></div>
+      <div class="testimonial-card"><img src="הוכחות%20חברתיות/התכתבות%203.jpeg" alt="עדות לקוחה על הנגרות בסלון ובמטבח"></div>
+      <div class="testimonial-card"><img src="הוכחות%20חברתיות/התכתבות%207.jpeg" alt="עדות לקוחה: איזה מזל יש לנו שהסכמתן לעבוד איתנו"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ OFFER INTRO ═══════════════════════════════════════ -->
+<section class="section section--cream text-center">
+  <div class="container--narrow">
+    <span class="kicker" style="font-weight:700;">תכירו את</span>
+    <h2>SET — מסלול תכנון וליווי לבית החדש</h2>
+    <div class="rsh">
+      <div class="rsh__row"><span class="rsh__word">READY.</span> יש לכם מפתח, ואתם מוכנים להתחיל.</div>
+      <div class="rsh__row"><span class="rsh__word">SET.</span> אנחנו עושות סדר בכל ההחלטות.</div>
+      <div class="rsh__row"><span class="rsh__word">HOME.</span> ואתם נכנסים לבית שעובד בשבילכם.</div>
+    </div>
+    <p class="lead">SET מחבר את כל ההחלטות של הבית לתכנית אחת.<br>מתחילים מהחיים שלכם, ממשיכים לתכנון, ורק בסוף עוברים לבחירה ולקנייה.</p>
+    <p class="lead" style="margin-top:10px;"><strong>ככה כל שקל הולך למקום הנכון, בזמן הנכון.</strong></p>
+  </div>
+</section>
+
+
+<!-- ══ WHAT YOU GET ══════════════════════════════════════ -->
+<section class="section section--white">
+  <div class="container">
+    <div class="container--narrow" style="padding:0;">
+      <span class="kicker" style="font-weight:700;">מה מקבלים ב-SET</span>
+      <h2>כל ההחלטות של הבית, בתכנית אחת</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-item__marker">
+          <div class="timeline-item__circle">1</div>
+          <div class="timeline-item__line"></div>
+        </div>
+        <div class="timeline-item__content">
+          <strong>פגישת היכרות</strong>
+          <span>נפגשות איתכם, מכירות אתכם ואת אורח החיים שלכם, ושואלות על השגרה, על הצרכים, על מה שעצבן אתכם בבית הקודם, ועל התקציב. אם כבר קניתם משהו, נבדוק מה ממנו נכנס לתכנית, ונבין יחד לאן אתם רוצים להגיע.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-item__marker">
+          <div class="timeline-item__circle">2</div>
+          <div class="timeline-item__line"></div>
+        </div>
+        <div class="timeline-item__content">
+          <strong>שאלון "הבית המקבל"</strong>
+          <span>ממלאים אותו יחד, עם כל הצרכים, ההרגלים והשגרה היומיומית שלכם. לאורך הדרך צפים גם דברים שלא חשבתם עליהם קודם, מהרגלי אחסון ועד אופן השימוש בכל חלל, והשאלון עוזר לזהות אותם ולתת להם פתרון כבר בשלב הזה, לפני שמתחילים לתכנן.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-item__marker">
+          <div class="timeline-item__circle">3</div>
+          <div class="timeline-item__line"></div>
+        </div>
+        <div class="timeline-item__content">
+          <strong>תכניות עם חלופות תכנון</strong>
+          <span>אחרי שעברנו יחד על הצרכים שעלו בפגישה ובשאלון, אנחנו מתכננות כמה כיוונים אפשריים לבית שלכם ומציגות לכם אותם זה לצד זה, כדי שתוכלו לבחור את הכיוון שהכי נכון לחיים שלכם.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-item__marker">
+          <div class="timeline-item__circle">4</div>
+          <div class="timeline-item__line"></div>
+        </div>
+        <div class="timeline-item__content">
+          <strong>תכניות מפורטות לביצוע</strong>
+          <span>כל התכניות הדרושות לביצוע הפרויקט שלכם, מוסברות וברורות, ומוכנות להעברה לקבלן ולבעלי המקצוע. כל פרויקט שונה, והתכניות נבנות בדיוק לפי מה שהוא דורש, לא פחות ולא יותר.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-item__marker">
+          <div class="timeline-item__circle">5</div>
+          <div class="timeline-item__line"></div>
+        </div>
+        <div class="timeline-item__content">
+          <strong>תכניות נגרות, כולל מטבח (במידת הצורך)</strong>
+          <span>כל ארון, פתרון אחסון והמטבח עצמו מתוכננים בדיוק למידות החלל ולצרכים שלכם, כולל חלוקה פנימית מדויקת, כדי שכל פינה בבית תנוצל נכון.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-item__marker">
+          <div class="timeline-item__circle">6</div>
+          <div class="timeline-item__line"></div>
+        </div>
+        <div class="timeline-item__content">
+          <strong>בחירת חומרים וספקים</strong>
+          <span>אנחנו מקיימות איתכם פגישות ליווי אצל ספקים לבחירת ריהוט, תאורה וחומרי גמר, ואם מדובר בדירת קבלן או בשיפוץ, גם הכלים הסניטריים, החיפוי, נגרות המטבח, דלתות הפנים ועוד. כך כל בחירה תהיה נכונה מההתחלה.</span>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-item__marker">
+          <div class="timeline-item__circle">7</div>
+          <div class="timeline-item__line"></div>
+        </div>
+        <div class="timeline-item__content">
+          <strong>ביקורים בשטח</strong>
+          <span>אנחנו לא מסתפקות בתכנית על הנייר. מגיעות לבדוק בעין בשלבים שבהם כל טעות עולה ביוקר: כשיוצקים ומכינים את התשתיות, כשמתחילים לרצף, וכשהנגר מגיע למדוד. וגם נשארות קרוב בזמן ההתקנות עצמן, כדי שמה שקורה בשטח יתאים למה שתכננו.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pricing-card__bonus" style="max-width:600px; margin:40px auto 0;">
+      <div class="pricing-card__bonus-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="1"></rect><path d="M3 12h18"></path><path d="M12 8v13"></path><path d="M12 8c-1.5-4-4-5-5.5-3.5S7 8 12 8z"></path><path d="M12 8c1.5-4 4-5 5.5-3.5S17 8 12 8z"></path></svg>
+      </div>
+      <div>
+        <p class="pricing-card__bonus-title">בונוס: קובץ לניהול תקציב</p>
+        <p class="pricing-card__bonus-desc">כלי שיעזור לכם לרכז את ההוצאות המתוכננות ולעקוב אחר התקציב לאורך הדרך.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ PHOTO INTERLUDE ═══════════════════════════════════ -->
+<img src="תמונות%20לדף%20נחיתה%20כללי/12.jpg" alt="סלון בעיצוב שאטסקי אילון" class="photo-strip" style="object-position: center 68%;">
+
+
+<!-- ══ BENEFITS ══════════════════════════════════════════ -->
+<section class="section section--cream">
+  <div class="container--narrow">
+    <span class="kicker">התוצאה</span>
+    <h2>מה זה נותן לכם בפועל</h2>
+    <ul class="benefits">
+      <li><strong>כסף.</strong> פחות רכישות מיותרות, פחות פירוקים, ותקציב שהולך למקומות הנכונים.</li>
+      <li><strong>זמן.</strong> בלי לרוץ בין חנויות בלי כיוון, ובלי להתחיל כל חיפוש מאפס.</li>
+      <li><strong>שקט בבית.</strong> החלטות שמתקבלות לפי תכנית, ולא ויכוחים על כל פריט.</li>
+      <li><strong>ביטחון.</strong> בכל רכישה אתם יודעים שהיא נכונה, עוד לפני שאתם משלמים.</li>
+      <li><strong>בית שעובד.</strong> כבר מהשבוע הראשון, ולא אחרי שנה של תיקונים.</li>
+    </ul>
+  </div>
+</section>
+
+
+
+<!-- ══ FAQ ═══════════════════════════════════════════════ -->
+<section class="section section--white">
+  <div class="container--narrow">
+    <span class="kicker">שאלות</span>
+    <h2>יש לכם שאלות? כנראה שאתם לא היחידים</h2>
+    <div class="faq">
+      <div class="faq-item">
+        <div class="faq-q">האם SET מתאים לי?</div>
+        <div class="faq-a">
+          <ul>
+            <li>קיבלתם מפתח, או שאתם עומדים לקבל.</li>
+            <li>כבר נכנסתם, ומגלים שהבית לא עובד כמו שדמיינתם.</li>
+            <li>קניתם דירת יד שנייה ולא מתכננים שיפוץ מלא.</li>
+            <li>אתם מתלבטים כמעט על כל החלטה, ורוצים לדעת מה באמת נכון.</li>
+            <li>אתם רוצים בית יפה, שגם עובד בשבילכם.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">אנחנו מתכננים שיפוץ מלא. זה עדיין מתאים לנו?</div>
+        <div class="faq-a">לא. בשביל זה יש לנו מסלול ליווי מלא.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">איך נדע שתבינו את הסגנון שלנו?</div>
+        <div class="faq-a">כי אנחנו לא מתחילות מהסגנון שלנו, אנחנו מתחילות מכם. לפני שאנחנו מתכננות משהו, אנחנו שואלות על השגרה, על מה שאתם אוהבים ועל מה שלא עבד לכם בבית הקודם. ובכל שלב אתם רואים, מגיבים ומחליטים. שום דבר לא נקבע בלעדיכם.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">אבל אנחנו לא שוברים קירות. אולי אנחנו לא צריכים מעצבת?</div>
+        <div class="faq-a">גם בלי להזיז קיר אחד, אתם עומדים לקבל עשרות החלטות על ריהוט, נגרות, תאורה ואחסון. כל אחת מהן משפיעה על איך הבית יתפקד ועל כמה כסף תוציאו. SET נבנה בדיוק בשביל מי שלא משפץ, אבל רוצה שהבית יעבוד.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">אין לנו זמן לתהליך עיצוב.</div>
+        <div class="faq-a">בדיוק בגלל זה כדאי לעשות אותו. בלי תכנית, אתם מבזבזים זמן בחנויות, בשיחות עם ספקים ובוויכוחים על כל פריט. ב-SET אנחנו עושות את העבודה התכנונית. מכם נדרשות רק כמה פגישות, ותשובות להחלטות שנביא לכם מוכנות.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">איך נדע שאתן המעצבות המתאימות לנו?</div>
+        <div class="faq-a">בשביל זה יש שיחת ההתאמה. נכיר אתכם, נבין מה אתם צריכים, ונגיד לכם בכנות אם אנחנו מתאימות. ואם לא, נגיד לכם מה כן יכול לעזור.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">כבר התחלנו לקנות. זה עדיין רלוונטי?</div>
+        <div class="faq-a">כן. יש גם משפחות שמגיעות אלינו באמצע. נבדוק מה כבר קניתם, נשלב את זה בתכנית, ונתכנן נכון את מה שעוד לפניכם.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">ומה אם אנחנו לא מסכימים בינינו?</div>
+        <div class="faq-a">זה קורה כמעט בכל בית. אנחנו מחזירות כל החלטה לתמונה הגדולה: הצרכים, החלל והתקציב. ככה בחירה כבר לא הופכת לוויכוח של "מה אני אוהב מול מה את אוהבת".</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">כמה זמן זה לוקח?</div>
+        <div class="faq-a">רוב התהליכים נמשכים כמה חודשים. הקצב תלוי בהיקף, בקצב קבלת ההחלטות ובזמינות הספקים. בפגישה הראשונה נבנה איתכם לוח זמנים ברור.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">מה ההבדל בין SET ל-CORE+?</div>
+        <div class="faq-a">CORE+ מלווה אתכם בשלב שינויי הדיירים, לפני שהדירה נבנית. SET מתחיל כשיש מפתח: ריהוט, נגרות, תאורה, והחיים עצמם. ומי שעשה איתנו CORE, ממשיך ל-SET באופן טבעי.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">אתן עובדות גם מרחוק?</div>
+        <div class="faq-a">כן. אנחנו עובדות בעיקר בגוש דן ובשרון, ויש לנו ניסיון רב בליווי בזום.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ ABOUT ══════════════════════════════════════════════ -->
+<section class="section section--cream">
+  <div class="container">
+    <div class="about-grid">
+      <img src="תמונות%20לדף%20נחיתה%20כללי/14.jpg" alt="מרינה שאטסקי וטל אילון פרג'ון" class="about-photo">
+      <div>
+        <span class="kicker">אם עוד לא הכרנו</span>
+        <h2 style="font-size: clamp(22px, 2.8vw, 34px);">נעים מאוד, מרינה שאטסקי וטל אילון פרג'ון</h2>
+        <div class="divider" style="margin-top: 20px;"></div>
+        <p class="body">אנחנו מעצבות פנים שמתמחות בדבר אחד: לתכנן בתים שעובדים בשביל המשפחות שגרות בהם.</p>
+        <p class="body" style="margin-top: 16px;">אנחנו מלוות משפחות בכל השלבים של הבית, משינויי דיירים, דרך תכנון מלא, ועד הכניסה עצמה. לאורך הדרך ראינו את אותו דבר שוב ושוב, בית יכול להיראות מושלם בתמונה, ועדיין לא לעבוד ביום־יום.</p>
+        <p class="body" style="margin-top: 16px;">מתוך זה פיתחנו את שיטת <strong>"הבית המקבל"</strong>. שיטת תכנון שמתחילה מהחיים שלכם, מהבוקר הלחוץ, מהתיקים ליד הדלת ומהאורחים בשישי, ורק אחר כך עוברות לעיצוב. כל פרויקט שלנו, מדירת 3 חדרים ועד בית פרטי, נבנה לפי השיטה הזו.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 56px;">
+      <h3>מה מייחד אותנו</h3>
+      <p class="body" style="margin-top:14px;">אנחנו קוראות צרכים שאתם עוד לא יודעים לנסח. אנחנו מנצלות כל סנטימטר, ואוהבות במיוחד נגרות שמתוכננת בדיוק בשבילכם. ואנחנו חושבות קדימה: על הבית שלכם היום, וגם בעוד עשר שנים, כשהילדים יגדלו.</p>
+      <div class="pull-quote">
+        <p>אנחנו מאמינות שעיצוב טוב לא מתחיל במה שרואים. הוא מתחיל במה שקורה בבית כשאף אחד לא מצלם אותו.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FINAL CTA + FORM ══════════════════════════════════ -->
+<section class="form-section" id="form">
+  <div class="container--narrow text-center">
+    <span class="kicker" style="color: rgba(255,255,255,.45);">בואו נתחיל</span>
+    <h2>אחרי שעזרנו לעשרות משפחות להפוך דירה לבית שעובד בשבילן, עכשיו תורכם.</h2>
+    <p class="lead" style="margin-top: 20px;">לא צריך לדעת עכשיו איך כל הבית ייראה.<br>לא צריך תקציב סגור עד השקל.<br>ולא צריך את כל התשובות.</p>
+    <p class="lead" style="margin-top: 12px;"><strong>צריך רק להשאיר פרטים.</strong> אנחנו נחזור אליכם לשיחת התאמה קצרה, ונבנה יחד את הצעד הראשון.</p>
+    <div class="form-box">
+      <form onsubmit="handleSubmit(event)">
+        <div class="form-group">
+          <label for="name">שם מלא</label>
+          <input type="text" id="name" name="name" placeholder="השם שלכם" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">טלפון</label>
+          <input type="tel" id="phone" name="phone" placeholder="050-0000000" required>
+        </div>
+        <button type="submit" class="btn btn--lg btn--full" style="margin-top: 8px;">אני רוצה לשריין מקום</button>
+        <p class="form-note">נחזור אליכם ביום העסקים הבא לשיחת התאמה קצרה. בלי התחייבות.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FOOTER ════════════════════════════════════════════ -->
+<footer>
+  <p>סטודיו שאטסקי אילון &copy; 2026 &nbsp;|&nbsp; כל הזכויות שמורות</p>
+</footer>
+
+
+<!-- ══ STICKY MOBILE ══════════════════════════════════════ -->
+<div class="sticky">
+  <a href="#form">בואו נבדוק מה הבית שלכם צריך</a>
+</div>
+
+
+<script>
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const open = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!open) item.classList.add('open');
+    });
+  });
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const msg = encodeURIComponent(`היי טל ומרינה, קוראים לי ${name} (${phone}). אשמח לשמוע על מסלול SET.`);
+    window.open(`https://wa.me/972545841262?text=${msg}`, '_blank');
+  }
+</script>
+
+</body>
+</html>
